@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arabic contact data normaliser - free demo</title>
+<style>
+  :root { --ink:#111; --muted:#666; --line:#e3e3e3; --good:#0a7d38; --warn:#b45309; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:#fafafa; }
+  header { padding:28px 20px 18px; background:#fff; border-bottom:1px solid var(--line); }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  p.lead { margin:0; color:var(--muted); max-width:70ch; }
+  section { padding:24px 0; }
+  textarea { width:100%; min-height:150px; font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; padding:12px; border:1px solid #ccc; border-radius:8px; background:#fff; }
+  button { font:inherit; padding:10px 18px; border-radius:8px; border:1px solid #111; background:#111; color:#fff; cursor:pointer; }
+  button.ghost { background:#fff; color:#111; border-color:#bbb; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  .stats { display:flex; gap:24px; margin:18px 0 8px; flex-wrap:wrap; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; min-width:150px; }
+  .stat b { display:block; font-size:22px; }
+  .stat span { color:var(--muted); font-size:13px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:13px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f4f4f4; font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; color:#444; }
+  tr:last-child td { border-bottom:none; }
+  .ar { direction:rtl; text-align:right; font-size:15px; }
+  .tag { display:inline-block; font-size:11px; padding:2px 7px; border-radius:999px; background:#eef6f0; color:var(--good); }
+  .tag.warn { background:#fff5e6; color:var(--warn); }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  footer { padding:26px 0 50px; color:var(--muted); font-size:13px; }
+  .note { color:var(--muted); font-size:13px; margin-top:10px; }
+  .buy { display:inline-block; margin:10px 10px 0 0; padding:11px 18px; border-radius:8px; background:#111; color:#fff; text-decoration:none; font-weight:600; }
+  .buy.alt { background:#fff; color:#111; border:1px solid #bbb; }
+  .cap { background:#fff5e6; border:1px solid #f0d9b5; color:#7a4a08; padding:10px 14px; border-radius:8px; margin:14px 0 0; font-size:13px; }
+  h2 { font-size:19px; margin:0 0 8px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Arabic contact data normaliser</h1>
+  <p class="lead">Paste rows of names, phone numbers and emails in whatever mess they arrive in. You get back the same rows with Arabic names cleaned, phones in E.164, emails canonicalised, and duplicates flagged. Nothing leaves your browser: the whole thing runs on this page.</p>
+</div></header>
+<section><div class="wrap">
+  <textarea id="in">name,phone,email,company
+أحمـد  محمد  علي,0100 123 4567,Ahmed.Ali+work@gmail.com,النور للتجارة
+احمد محمد على,+20 100 123 4567,ahmed.ali@gmail.com,Al Nour Trading
+فاطمة الزهراء 🌸,0020 101 555 8899,,مؤسسة الفجر
+Fatma Elzahraa,01015558899,fatma@alfagr.com,
+محمد عبدالرحمن,05 1234 5678,m.abdulrahman@company.sa,شركة الرياض
+سارة حسن,(973) 3912 3456,,Gulf Media
+سارة حسن,39123456,sara@gulfmedia.bh,
+خالد يوسف,٠١٢٧٨٨٩٩٠٠١,khaled.yousef@  example.com,
+  Omar  Farouk  ,971 50 123 4567,omar@farouk.ae,
+نور الهدى,not a number,nour@,</textarea>
+  <div class="row">
+    <button id="go">Normalise</button>
+    <span class="note">Default country for numbers with no code: <b>EG</b></span>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div id="out"></div>
+  <p class="note">Confidence is shown per field. Anything below 0.7 is a judgement call, not a fact: check those rows before importing.</p>
+</div></section>
+<section id="paid"><div class="wrap">
+  <h2>What the free page does, and what it does not</h2>
+  <p class="lead">This page normalises up to 20 rows and shows you exactly how it handles your data: the cleaning, the phone countries, the duplicate flags and the confidence scores. It is the proof, not the tool.</p>
+  <p class="lead">A real contact list is thousands of rows and lives in a file. That is what the paid versions are for: the same engine as a script that runs on your own machine, on the whole file, with nothing uploaded anywhere.</p>
+  <a class="buy" href="https://joeholmes.gumroad.com/l/arabic-contact-normaliser">Get the script, 19 dollars</a>
+  <a class="buy alt" href="https://joeholmes.gumroad.com/l/arabic-contact-normaliser-setup">Script plus setup on your file, 49 dollars</a>
+  <p class="note">No subscription, no account with us, no data leaves your machine. If the script is not what you expected, reply to the receipt within 30 days and it is refunded.</p>
+</div></section>
+<footer><div class="wrap">Built by PowerSolutions, Cairo. The same engine is available as a metered API for bulk work: <span class="mono">api@powersolutionsco.store</span></div></footer>
+<script>
+const DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2700}-\u{27BF}\u{2600}-\u{26FF}\u{FE0F}]/gu;
+const ALLOWED = /[^\u0621-\u063A\u0641-\u064A\u0660-\u0669a-zA-Z0-9\s\-.'_]/g;
+const MAP = {'ا':'a','أ':'a','إ':'i','آ':'aa','ب':'b','ت':'t','ث':'th','ج':'j','ح':'h','خ':'kh','د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'w','ي':'y','ى':'a','ة':'a','ء':'','ؤ':'w','ئ':'y'};
+const COUNTRIES = {EG:['20',10,['1']],SA:['966',9,['5']],AE:['971',9,['5']],BH:['973',8,['3']],KW:['965',8,['5','6','9']],QA:['974',8,['3','5','6','7']],OM:['968',8,['7','9']],JO:['962',9,['7']]};
+
+function cleanName(raw){
+  let notes=[];
+  let s=(raw||'').normalize('NFKC').replace(DIACRITICS,'').replace(EMOJI,' ').replace(ALLOWED,' ').replace(/\s+/g,' ').trim();
+  if(!s) return {display:'',key:'',conf:0,notes:['empty after cleaning']};
+  let key=s.replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').toLowerCase();
+  let conf=1;
+  if(key.length<3){conf=0.4;notes.push('very short name');}
+  if(/\d/.test(key)){conf=Math.min(conf,0.6);notes.push('digits in name');}
+  if(s!==(raw||'').trim()) notes.push('cleaned');
+  return {display:s,key:key,conf:conf,notes:notes};
+}
+function translit(name){
+  let out='';
+  for(const ch of (name||'').normalize('NFKC').replace(DIACRITICS,'')){
+    if(MAP[ch]!==undefined) out+=MAP[ch];
+    else if(/[a-zA-Z0-9 \-']/.test(ch)) out+=ch;
+    else if(/\s/.test(ch)) out+=' ';
+  }
+  return out.replace(/\s+/g,' ').trim().toLowerCase().replace(/^al /,'').replace(/[^a-z0-9 \-]/g,'');
+}
+function normPhone(raw,def){
+  const notes=[]; let s=String(raw||'');
+  if(!s.trim()) return {e164:'',cc:'',conf:0,notes:['empty']};
+  s=s.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  let digits=s.replace(/\D/g,'');
+  if(!digits) return {e164:'',cc:'',conf:0,notes:['no digits']};
+  if(s.trim().startsWith('00')) digits=digits.slice(2);
+  for(const cc in COUNTRIES){
+    const [code,nsn]=COUNTRIES[cc];
+    if(digits.startsWith(code) && digits.length===code.length+nsn) return {e164:'+'+digits,cc:cc,conf:1,notes:notes};
+  }
+  if(digits.startsWith('0')){
+    const nat=digits.slice(1);
+    for(const cc in COUNTRIES){
+      const [code,nsn,pre]=COUNTRIES[cc];
+      if(nat.length===nsn && pre.some(p=>nat.startsWith(p))){
+        return {e164:'+'+code+nat,cc:cc,conf:(cc===def?0.9:1),notes:notes};
+      }
+    }
+  }
+  for(const cc in COUNTRIES){
+    const [code,nsn,pre]=COUNTRIES[cc];
+    if(digits.length===nsn && pre.some(p=>digits.startsWith(p))){
+      notes.push('no trunk prefix; matched '+cc+' mobile pattern');
+      return {e164:'+'+code+digits,cc:cc,conf:(cc===def?0.9:1),notes:notes};
+    }
+  }
+  notes.push('unrecognised length '+digits.length);
+  return {e164:'+'+digits,cc:'',conf:0.3,notes:notes};
+}
+function normEmail(raw){
+  let s=String(raw||'').trim().toLowerCase().replace(/\s/g,'');
+  if(!s) return {email:'',key:'',conf:0,notes:['empty']};
+  if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(s)) return {email:s,key:s,conf:0.3,notes:['does not parse as an email']};
+  let [local,domain]=s.split('@'); let key=s;
+  if(domain==='gmail.com'||domain==='googlemail.com'){ local=local.split('+')[0].replace(/\./g,''); key=local+'@gmail.com'; }
+  return {email:s,key:key,conf:1,notes:[]};
+}
+function parseCSV(text){
+  const lines=text.replace(/\r/g,'').split('\n').filter(l=>l.trim().length);
+  if(!lines.length) return [];
+  const head=lines[0].split(',').map(h=>h.trim().toLowerCase());
+  return lines.slice(1).map(l=>{
+    const cells=l.split(',');
+    const row={};
+    head.forEach((h,i)=>row[h]=(cells[i]||'').trim());
+    return row;
+  });
+}
+function sim(a,b){
+  if(!a||!b) return 0;
+  const m=a.length,n=b.length; if(!m||!n) return 0;
+  const d=Array.from({length:m+1},(_,i)=>[i].concat(Array(n).fill(0)));
+  for(let j=0;j<=n;j++) d[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  }
+  return 1-d[m][n]/Math.max(m,n);
+}
+function run(text,def='EG'){
+  const all=parseCSV(text);
+  window.__total=all.length;
+  const rows=all.slice(0,20);
+  const out=rows.map((r,i)=>{
+    const n=cleanName(r.name||r['اسم']||'');
+    const p=normPhone(r.phone||r['موبايل']||'',def);
+    const e=normEmail(r.email||r['ايميل']||'');
+    return {row:i+1,name_raw:(r.name||''),name:n.display,name_key:n.key,name_latin:translit(n.display),
+      phone_raw:(r.phone||''),phone_e164:p.e164,phone_country:p.cc,email:e.email,email_key:e.key,
+      company:(r.company||''),conf:{name:n.conf,phone:p.conf,email:e.conf},notes:[...n.notes,...p.notes,...e.notes],dup:null,dup_reason:''};
+  });
+  for(let j=0;j<out.length;j++){
+    for(let k=0;k<j;k++){
+      const a=out[j],b=out[k];
+      const sp=a.phone_e164&&a.phone_e164===b.phone_e164;
+      const sm=a.email_key&&a.email_key===b.email_key;
+      const ns=sim(a.name_key,b.name_key);
+      if(sp||sm||ns>=0.88){
+        a.dup=b.row;
+        a.dup_reason=sp?'same phone':sm?'same email':'name similarity '+ns.toFixed(2);
+        break;
+      }
+    }
+  }
+  return out;
+}
+function render(rows){
+  const dups=rows.filter(r=>r.dup).length;
+  const low=rows.reduce((n,r)=>n+Object.values(r.conf).filter(v=>v>0&&v<0.7).length,0);
+  const invalid=rows.filter(r=>!r.phone_e164||r.phone_e164.startsWith('+')&&r.conf.phone<0.35).length;
+  document.getElementById('stats').innerHTML=
+    `<div class="stat"><b>${rows.length}</b><span>rows in</span></div>
+     <div class="stat"><b>${dups}</b><span>duplicates flagged</span></div>
+     <div class="stat"><b>${low}</b><span>fields below 0.7 confidence</span></div>
+     <div class="stat"><b>${invalid}</b><span>phones not usable</span></div>`;
+  let h='<table><thead><tr><th>#</th><th>Name as sent</th><th>Normalised</th><th>Latin</th><th>Phone</th><th>E.164</th><th>Email</th><th>Duplicate</th></tr></thead><tbody>';
+  for(const r of rows){
+    const pc=r.conf.phone<0.7?'<span class="tag warn">'+r.conf.phone.toFixed(2)+'</span>':'<span class="tag">'+r.conf.phone.toFixed(2)+'</span>';
+    h+=`<tr><td>${r.row}</td><td class="ar">${r.name_raw||'&mdash;'}</td><td class="ar">${r.name||'&mdash;'}</td>
+      <td class="mono">${r.name_latin||'&mdash;'}</td><td class="mono">${r.phone_raw||'&mdash;'}</td>
+      <td class="mono">${r.phone_e164||'<b>invalid</b>'} ${pc}</td><td class="mono">${r.email||'&mdash;'}</td>
+      <td>${r.dup?'row '+r.dup+'<br><span class="note">'+r.dup_reason+'</span>':'&mdash;'}</td></tr>`;
+  }
+  h+='</tbody></table>';
+  const extra=(window.__total||rows.length)-rows.length;
+  if(extra>0){
+    h='<p class="cap"><b>'+extra+' more row'+(extra===1?'':'s')+' not shown.</b> This page handles 20 rows so you can check the quality. For a whole file, the script does it on your machine: see below.</p>'+h;
+  }
+  document.getElementById('out').innerHTML=h;
+  window.__rows=rows;
+}
+document.getElementById('go').addEventListener('click',()=>{
+  render(run(document.getElementById('in').value));
+});
+document.getElementById('go').click();
+</script>
+</body>
+</html>
